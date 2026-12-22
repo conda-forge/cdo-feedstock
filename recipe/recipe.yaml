@@ -1,0 +1,83 @@
+schema_version: 1
+
+context:
+  version: "2.6.1"
+
+package:
+  name: cdo
+  version: ${{ version }}
+
+source:
+  url:
+    - https://code.mpimet.mpg.de/attachments/download/30210/cdo-${{ version }}.tar.gz
+    # backup in case above is down
+    - https://mirror.spack.io/_source-cache/archive/cc/ccf5f3bd5800f703c031bb5b10ae0cd3feac34d8eba7956661ff1ba6deb5985f.tar.gz
+  sha256: ccf5f3bd5800f703c031bb5b10ae0cd3feac34d8eba7956661ff1ba6deb5985f
+
+build:
+  number: 3
+  skip: win
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+    - ${{ compiler('cxx') }}
+    - ${{ compiler('fortran') }}
+    - if: unix
+      then: gnuconfig
+    - if: osx
+      then: llvm-openmp
+    - if: unix
+      then: make
+    - python >=3.6  # for make check; a version constraint keeps it out of the build matrix
+  host:
+    - if: osx
+      then: llvm-openmp
+    - jasper
+    - libcurl
+    - libnetcdf
+    - hdf5
+    - proj
+    - eccodes
+    - libuuid
+    - udunits2
+    - libxml2-devel
+    - fftw
+    - magics
+  run:
+    - if: osx
+      then: llvm-openmp
+    - jasper
+    - libcurl
+    - libnetcdf
+    - hdf5
+    - proj
+    - eccodes
+    - libuuid
+    - udunits2
+    - libxml2-devel
+    - fftw
+    - magics
+
+tests:
+  - files:
+      recipe:
+        - dummy.nc
+    script:
+      - cdo -V
+      - cdo -sinfo dummy.nc
+      - cdo -graph,device=png,linewidth=1 -settaxis,2000-01-01,12:00:00,1days -expr,'t=sin(seq*3.141529/180.0)' -for,1,6000 t
+
+about:
+  license: BSD-3-Clause
+  license_file: LICENSE
+  summary: CLI tools to manipulate and analyse Climate and NWP model Data
+  homepage: https://code.mpimet.mpg.de/projects/cdo
+
+extra:
+  recipe-maintainers:
+    - zklaus
+    - akrherz
+    - Try2Code
+    - ocefpaf

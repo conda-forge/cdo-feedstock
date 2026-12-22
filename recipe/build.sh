@@ -10,8 +10,16 @@ elif [[ $(uname) == Linux ]]; then
   ARGS="--disable-dependency-tracking"
 fi
 
-# Get an updated config.sub and config.guess
-cp $BUILD_PREFIX/share/gnuconfig/config.* .
+# Use the Python from the build environment for the tests: rattler-build sets
+# PYTHON to $PREFIX/bin/python, which gives shebang lines that are too long
+# for Linux because $PREFIX is padded.
+export PYTHON="${BUILD_PREFIX}/bin/python"
+
+# Get an updated config.sub and config.guess; the 2.6.1 tarball bundles 2018
+# copies in config/ and libcdi/config/ that don't recognize arm64-apple-darwin
+for d in . config libcdi/config; do
+  cp $BUILD_PREFIX/share/gnuconfig/config.* $d/
+done
 
 ./configure --prefix=${PREFIX} \
             --host=${HOST} \
@@ -30,8 +38,8 @@ cp $BUILD_PREFIX/share/gnuconfig/config.* .
             --enable-openmp \
             ${ARGS}
 
-make
+make -j${CPU_COUNT}
 if [[ "${CONDA_BUILD_CROSS_COMPILATION:-}" != "1" || "${CROSSCOMPILING_EMULATOR}" != "" ]]; then
-    make check
+    make -j${CPU_COUNT} check
 fi
 make install
