@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env python3
 """exec" "python3" "$0" "$@" #"""  # fmt: off # fmt: on
 
 #
@@ -98,7 +98,10 @@ def main(args=None):
     p.add_argument(
         "--debug",
         action="store_true",
-        help="Setup debug environment using `conda debug`",
+        help=(
+            "Setup debug environment using `conda debug` "
+            "(or `rattler-build debug` for rattler-build recipes)"
+        ),
     )
     p.add_argument("--output-id", help="If running debug, specify the output to setup.")
 
